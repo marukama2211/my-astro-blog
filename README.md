@@ -2,7 +2,7 @@
 
 東京と白馬を行き来しながら、つくることや考えたことを記録するポートフォリオ兼パブリッシングサイトです。
 
-**公開サイト:** [marukama2211.github.io](https://marukama2211.github.io)
+**公開サイト:** [marukama2211.github.io/my-astro-blog](https://marukama2211.github.io/my-astro-blog/)
 
 ## 技術スタック
 
@@ -63,4 +63,4 @@ heroImage: "../../assets/example.jpg" # 任意
 - `/about/` プロフィール、`/404.html` Not Found
 - `/rss.xml` RSS、`/sitemap-index.xml` サイトマップ
 
-`main` ブランチへの push 時に GitHub Actions がビルドし、GitHub Pages へデプロイします。サイト URL は `astro.config.mjs` および `src/consts.ts` で一元管理しています。運用規約と品質基準は [`AGENTS.md`](./AGENTS.md)、初期要件は [`docs/archive/PRD.md`](./docs/archive/PRD.md) を参照してください。
+`main` ブランチへの push 時に GitHub Actions がビルドし、GitHub Pages へデプロイします。プロジェクトサイトの公開パス `/my-astro-blog/` は `astro.config.mjs` の `base` で設定し、内部リンクと絶対URLは共通ヘルパーでこのベースパスを反映します。サイトの origin は `astro.config.mjs` および `src/consts.ts` で管理します。運用規約と品質基準は [`AGENTS.md`](./AGENTS.md)、初期要件は [`docs/archive/PRD.md`](./docs/archive/PRD.md) を参照してください。

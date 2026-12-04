@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://marukama2211.github.io/sitemap-index.xml
+Sitemap: https://marukama2211.github.io/my-astro-blog/sitemap-index.xml
