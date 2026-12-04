@@ -1,0 +1,20 @@
+---
+import SiteLayout from '../components/SiteLayout.astro';
+import { SITE_TITLE } from '../consts';
+---
+
+<SiteLayout title={`404 — ${SITE_TITLE}`} description="お探しのページは見つかりませんでした。">
+	<section class="error-page shell">
+		<div>
+			<p class="eyebrow">Page not found</p>
+			<p class="error-code" aria-hidden="true">404</p>
+			<h1>ページが見つかりません。</h1>
+			<p class="muted">URLが変更されたか、ページが移動した可能性があります。</p>
+			<div class="error-actions">
+				<a class="button button-primary" href="/">トップへ戻る</a>
+				<a class="button" href="/blog/">Journal を見る</a>
+				<a class="button" href="/works/">Works を見る</a>
+			</div>
+		</div>
+	</section>
+</SiteLayout>

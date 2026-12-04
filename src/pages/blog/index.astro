@@ -1,117 +1,30 @@
 ---
-import { Image } from 'astro:assets';
-import DefaultImage from '../../assets/default.webp';
-import { getCollection } from 'astro:content';
-import BaseHead from '../../components/BaseHead.astro';
-import Footer from '../../components/Footer.astro';
-import FormattedDate from '../../components/FormattedDate.astro';
-import Header from '../../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import BlogListing from '../../components/BlogListing.astro';
+import SiteLayout from '../../components/SiteLayout.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import { getPublishedPosts } from '../../lib/content';
+import { SITE_TITLE, SITE_URL } from '../../consts';
 
-const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const allPosts = await getPublishedPosts();
+const pageSize = 8;
+const totalPages = Math.ceil(allPosts.length / pageSize);
+const posts = allPosts.slice(0, pageSize);
+const structuredData = {
+	'@context': 'https://schema.org',
+	'@type': 'Blog',
+	name: `${SITE_TITLE} Journal`,
+	url: `${SITE_URL}/blog/`,
+};
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-		<style>
-			main {
-				width: 960px;
-			}
-			ul {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 2rem;
-				list-style-type: none;
-				margin: 0;
-				padding: 0;
-			}
-			ul li {
-				width: calc(50% - 1rem);
-			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.2s ease;
-			}
-			ul li:first-child {
-				width: 100%;
-				margin-bottom: 1rem;
-				text-align: center;
-			}
-			ul li:first-child img {
-				width: 100%;
-			}
-			ul li:first-child .title {
-				font-size: 2.369rem;
-			}
-			ul li img {
-				margin-bottom: 0.5rem;
-				border-radius: 12px;
-			}
-			ul li a {
-				display: block;
-			}
-			.title {
-				margin: 0;
-				color: rgb(var(--black));
-				line-height: 1;
-			}
-			.date {
-				margin: 0;
-				color: rgb(var(--gray));
-			}
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: rgb(var(--accent));
-			}
-			ul a:hover img {
-				box-shadow: var(--box-shadow);
-			}
-			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
-				}
-				ul li {
-					width: 100%;
-					text-align: center;
-				}
-				ul li:first-child {
-					margin-bottom: 0;
-				}
-				ul li:first-child .title {
-					font-size: 1.563em;
-				}
-			}
-		</style>
-	</head>
-	<body>
-		<Header />
-		<main>
-			<section>
-				<ul>
-                    {posts.map((post) => {
-                        const articleImage = post.data.heroImage ?? DefaultImage;
-                        return (
-						    <li>
-						    <a href={`${import.meta.env.BASE_URL}blog/${post.id}/`}>
-                                {typeof articleImage === 'string'
-                                    ? <img width="720" height="360" src={articleImage} alt="" />
-                                    : <Image width={720} height={360} src={articleImage} alt="" />
-                                }
-							    <h4 class="title">{post.data.title}</h4>
-								<p class="date">
-									<FormattedDate date={post.data.pubDate} />
-								</p>
-							</a>
-                            </li>
-                        );
-                    })}
-				</ul>
-			</section>
-		</main>
-		<Footer />
-	</body>
-</html>
+<SiteLayout title={`Journal — ${SITE_TITLE}`} description="日々の発見や、学んだことを少しずつ記録するジャーナル。" structuredData={structuredData}>
+	<section class="page-intro shell">
+		<p class="eyebrow">Journal / 01—</p>
+		<h1>記録と思考。</h1>
+		<p>日々の発見、学んだこと、白馬での暮らし。あとから振り返るためのノートです。</p>
+	</section>
+	<section class="archive-section shell">
+		<SectionHeading eyebrow="Archive" title="すべての記事" />
+		<BlogListing posts={posts} allPosts={allPosts} currentPage={1} totalPages={totalPages} />
+	</section>
+</SiteLayout>

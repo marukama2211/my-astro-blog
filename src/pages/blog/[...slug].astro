@@ -1,20 +1,205 @@
 ---
-import { type CollectionEntry, getCollection, render } from 'astro:content';
-import BlogPost from '../../layouts/BlogPost.astro';
+import { Image } from 'astro:assets';
+import { type CollectionEntry, render } from 'astro:content';
+import DefaultImage from '../../assets/default.webp';
+import SiteLayout from '../../components/SiteLayout.astro';
+import { getPublishedPosts, getReadingTime } from '../../lib/content';
+import { SITE_TITLE, SITE_URL } from '../../consts';
+import { getSocialImageUrl } from '../../lib/seo';
 
 export async function getStaticPaths() {
-	const posts = await getCollection('blog');
-	return posts.map((post) => ({
-		params: { slug: post.id },
-		props: post,
-	}));
+	const posts = await getPublishedPosts();
+	return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
-type Props = CollectionEntry<'blog'>;
 
-const post = Astro.props;
-const { Content } = await render(post);
+type Props = { post: CollectionEntry<'blog'> };
+const { post } = Astro.props as Props;
+const { Content, headings } = await render(post);
+const posts = await getPublishedPosts();
+const currentIndex = posts.findIndex(({ id }) => id === post.id);
+const previous = posts[currentIndex + 1];
+const next = posts[currentIndex - 1];
+const related = posts
+	.filter(({ id }) => id !== post.id)
+	.map((item) => ({
+		item,
+		score: item.data.tags.filter((tag) => post.data.tags.includes(tag)).length,
+	}))
+	.filter(({ score }) => score > 0)
+	.sort((a, b) => b.score - a.score)
+	.slice(0, 2)
+	.map(({ item }) => item);
+const hero = post.data.heroImage ?? DefaultImage;
+const readingTime = getReadingTime(post.body ?? '');
+const articleUrl = `${SITE_URL}/blog/${post.id}/`;
+const structuredData = [{
+	'@context': 'https://schema.org',
+	'@type': 'BlogPosting',
+	headline: post.data.title,
+	description: post.data.description,
+	datePublished: post.data.publishedAt.toISOString(),
+	dateModified: (post.data.updatedAt ?? post.data.publishedAt).toISOString(),
+	mainEntityOfPage: articleUrl,
+	url: articleUrl,
+	author: { '@type': 'Person', name: SITE_TITLE, url: `${SITE_URL}/about/` },
+	image: getSocialImageUrl(typeof hero === 'string' ? hero : hero.src),
+}, {
+	'@context': 'https://schema.org',
+	'@type': 'BreadcrumbList',
+	itemListElement: [
+		{ '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+		{ '@type': 'ListItem', position: 2, name: 'Journal', item: `${SITE_URL}/blog/` },
+		{ '@type': 'ListItem', position: 3, name: post.data.title, item: articleUrl },
+	],
+}];
 ---
 
-<BlogPost {...post.data}>
-	<Content />
-</BlogPost>
+<SiteLayout
+	title={`${post.data.title} — ${SITE_TITLE}`}
+	description={post.data.description}
+	image={typeof hero === 'string' ? hero : hero.src}
+	type="article"
+	structuredData={structuredData}
+>
+	<article>
+		<header class="article-header article-shell">
+			<p class="eyebrow">{post.data.category}</p>
+			<h1>{post.data.title}</h1>
+			<p class="article-description">{post.data.description}</p>
+			<div class="article-byline">
+				<time datetime={post.data.publishedAt.toISOString()}>
+					公開 {post.data.publishedAt.toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' })}
+				</time>
+				{post.data.updatedAt && (
+					<time datetime={post.data.updatedAt.toISOString()}>
+						更新 {post.data.updatedAt.toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' })}
+					</time>
+				)}
+				<span>読了目安 {readingTime} 分</span>
+			</div>
+		</header>
+		<div class="article-cover">
+			{typeof hero === 'string'
+				? <img src={hero} alt="" fetchpriority="high" />
+				: <Image src={hero} alt="" loading="eager" fetchpriority="high" />}
+		</div>
+		<div class="article-layout article-shell">
+			{headings.length > 0 && (
+				<aside class="article-toc" aria-label="目次">
+					<p>Contents</p>
+					<ol>
+						{headings.filter(({ depth }) => depth <= 3).map((heading) => (
+							<li style={`padding-inline-start: ${(heading.depth - 2) * 0.65}rem`}>
+								<a href={`#${heading.slug}`}>{heading.text}</a>
+							</li>
+						))}
+					</ol>
+				</aside>
+			)}
+			<div class="prose" id="article-content">
+				<Content />
+				<div class="article-end">
+					<ul class="tag-list" aria-label="タグ">
+						{post.data.tags.map((tag) => <li>{tag}</li>)}
+					</ul>
+					<div class="article-actions">
+						<button class="button" id="share-article" type="button">この記事を共有</button>
+						<p id="share-status" role="status" aria-live="polite"></p>
+					</div>
+					<div class="article-nav">
+						{previous
+							? <a href={`/blog/${previous.id}/`}><span>← 前の記事</span><strong>{previous.data.title}</strong></a>
+							: <span />}
+						{next
+							? <a href={`/blog/${next.id}/`}><span>次の記事 →</span><strong>{next.data.title}</strong></a>
+							: <span />}
+					</div>
+				</div>
+				{related.length > 0 && (
+					<section aria-labelledby="related-title">
+						<h2 id="related-title">関連記事</h2>
+						<div class="related-grid">
+							{related.map((item) => (
+								<a class="related-card" href={`/blog/${item.id}/`}>
+									<span>{item.data.category}</span><strong>{item.data.title}</strong>
+								</a>
+							))}
+						</div>
+					</section>
+				)}
+			</div>
+		</div>
+	</article>
+</SiteLayout>
+
+<script>
+	const article = document.querySelector<HTMLElement>('#article-content');
+	if (article) {
+		article.querySelectorAll('table').forEach((table) => {
+			const wrapper = document.createElement('div');
+			wrapper.className = 'table-wrap';
+			table.replaceWith(wrapper);
+			wrapper.append(table);
+		});
+
+		article.querySelectorAll('pre').forEach((pre) => {
+			const codeClass = pre.querySelector('code')?.className ?? '';
+			const language = codeClass.match(/(?:^|\s)language-([\w+#.-]+)/)?.[1];
+			if (language) {
+				const label = document.createElement('span');
+				label.className = 'code-language';
+				label.textContent = language.toUpperCase();
+				pre.append(label);
+			}
+			const button = document.createElement('button');
+			button.className = 'code-copy';
+			button.type = 'button';
+			button.textContent = 'コピー';
+			button.setAttribute('aria-label', 'コードをコピー');
+			button.addEventListener('click', async () => {
+				try {
+					await navigator.clipboard.writeText(pre.querySelector('code')?.textContent ?? pre.textContent ?? '');
+					button.textContent = 'コピーしました';
+				} catch {
+					button.textContent = 'コピーできません';
+				}
+			});
+			pre.append(button);
+		});
+
+		const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>('.article-toc a')];
+		const headingElements = tocLinks
+			.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))))
+			.filter((heading): heading is HTMLElement => heading instanceof HTMLElement);
+		if ('IntersectionObserver' in window && headingElements.length > 0) {
+			const observer = new IntersectionObserver((entries) => {
+				for (const entry of entries) {
+					if (entry.isIntersecting) {
+						for (const link of tocLinks) link.removeAttribute('aria-current');
+						document.querySelector(`.article-toc a[href="#${CSS.escape(entry.target.id)}"]`)
+							?.setAttribute('aria-current', 'location');
+					}
+				}
+			}, { rootMargin: '-15% 0px -70% 0px' });
+			headingElements.forEach((heading) => observer.observe(heading));
+		}
+	}
+
+	const shareButton = document.querySelector<HTMLButtonElement>('#share-article');
+	const shareStatus = document.querySelector<HTMLElement>('#share-status');
+	shareButton?.addEventListener('click', async () => {
+		if (!shareStatus) return;
+		try {
+			if (navigator.share) {
+				await navigator.share({ title: document.title, url: window.location.href });
+				shareStatus.textContent = '共有しました。';
+			} else {
+				await navigator.clipboard.writeText(window.location.href);
+				shareStatus.textContent = '記事のリンクをコピーしました。';
+			}
+		} catch (error) {
+			if (error instanceof DOMException && error.name === 'AbortError') return;
+			shareStatus.textContent = '共有できませんでした。ブラウザーの共有設定をご確認ください。';
+		}
+	});
+</script>
