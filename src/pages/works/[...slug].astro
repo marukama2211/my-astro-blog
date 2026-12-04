@@ -4,8 +4,9 @@ import { type CollectionEntry, render } from 'astro:content';
 import DefaultImage from '../../assets/default.webp';
 import SiteLayout from '../../components/SiteLayout.astro';
 import { getWorks } from '../../lib/content';
-import { SITE_TITLE, SITE_URL } from '../../consts';
+import { SITE_TITLE } from '../../consts';
 import { getSocialImageUrl } from '../../lib/seo';
+import { absoluteSiteUrl } from '../../lib/urls';
 
 export async function getStaticPaths() {
 	const works = await getWorks();
@@ -16,7 +17,7 @@ type Props = { work: CollectionEntry<'works'> };
 const { work } = Astro.props as Props;
 const { Content } = await render(work);
 const cover = work.data.cover ?? DefaultImage;
-const workUrl = `${SITE_URL}/works/${work.id}/`;
+const workUrl = absoluteSiteUrl(`/works/${work.id}/`);
 const structuredData = [{
 	'@context': 'https://schema.org',
 	'@type': 'CreativeWork',
@@ -31,8 +32,8 @@ const structuredData = [{
 	'@context': 'https://schema.org',
 	'@type': 'BreadcrumbList',
 	itemListElement: [
-		{ '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
-		{ '@type': 'ListItem', position: 2, name: 'Works', item: `${SITE_URL}/works/` },
+		{ '@type': 'ListItem', position: 1, name: 'Home', item: absoluteSiteUrl('/') },
+		{ '@type': 'ListItem', position: 2, name: 'Works', item: absoluteSiteUrl('/works/') },
 		{ '@type': 'ListItem', position: 3, name: work.data.title, item: workUrl },
 	],
 }];

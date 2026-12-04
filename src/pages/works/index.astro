@@ -3,7 +3,8 @@ import { getWorks } from '../../lib/content';
 import SectionHeading from '../../components/SectionHeading.astro';
 import SiteLayout from '../../components/SiteLayout.astro';
 import WorkCard from '../../components/WorkCard.astro';
-import { SITE_TITLE, SITE_URL } from '../../consts';
+import { SITE_TITLE } from '../../consts';
+import { absoluteSiteUrl } from '../../lib/urls';
 
 const works = await getWorks();
 const categories = [...new Set(works.map(({ data }) => data.category))].sort();
@@ -12,7 +13,7 @@ const structuredData = {
 	'@context': 'https://schema.org',
 	'@type': 'CollectionPage',
 	name: `Works — ${SITE_TITLE}`,
-	url: `${SITE_URL}/works/`,
+	url: absoluteSiteUrl('/works/'),
 };
 ---
 

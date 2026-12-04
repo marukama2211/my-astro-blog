@@ -11,7 +11,7 @@ stack:
   - GitHub Pages
 featured: true
 publishedAt: 2026-12-04
-demoUrl: "https://marukama2211.github.io"
+demoUrl: "https://marukama2211.github.io/my-astro-blog/"
 repoUrl: "https://github.com/marukama2211/my-astro-blog"
 ---
 
