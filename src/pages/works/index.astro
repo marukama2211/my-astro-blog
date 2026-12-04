@@ -1,0 +1,93 @@
+---
+import { getWorks } from '../../lib/content';
+import SectionHeading from '../../components/SectionHeading.astro';
+import SiteLayout from '../../components/SiteLayout.astro';
+import WorkCard from '../../components/WorkCard.astro';
+import { SITE_TITLE, SITE_URL } from '../../consts';
+
+const works = await getWorks();
+const categories = [...new Set(works.map(({ data }) => data.category))].sort();
+const stacks = [...new Set(works.flatMap(({ data }) => data.stack))].sort();
+const structuredData = {
+	'@context': 'https://schema.org',
+	'@type': 'CollectionPage',
+	name: `Works — ${SITE_TITLE}`,
+	url: `${SITE_URL}/works/`,
+};
+---
+
+<SiteLayout title={`Works — ${SITE_TITLE}`} description="学びながら形にした、個人プロジェクトと制作物。" structuredData={structuredData}>
+	<section class="page-intro shell">
+		<p class="eyebrow">Portfolio / 02—</p>
+		<h1>つくったもの。</h1>
+		<p>小さくつくって、公開して、改善する。学びながら形にしたプロジェクトをまとめています。</p>
+	</section>
+	<section class="archive-section shell">
+		<SectionHeading eyebrow="Selected & experiments" title="Projects" />
+		<div class="filter-bar">
+			<label class="sr-only" for="work-search">制作物を検索</label>
+			<input class="filter-control" id="work-search" type="search" placeholder="プロジェクトを検索" autocomplete="off" />
+			<label class="sr-only" for="work-category">カテゴリーで絞り込む</label>
+			<select class="filter-control" id="work-category">
+				<option value="">すべてのカテゴリー</option>
+				{categories.map((category) => <option value={category}>{category}</option>)}
+			</select>
+			<label class="sr-only" for="work-stack">技術スタックで絞り込む</label>
+			<select class="filter-control" id="work-stack">
+				<option value="">すべての技術</option>
+				{stacks.map((stack) => <option value={stack}>{stack}</option>)}
+			</select>
+		</div>
+		<p class="result-summary" id="work-count" aria-live="polite">{works.length} 件のプロジェクト</p>
+		<div class="work-grid" id="work-grid">
+			{works.map((work) => <WorkCard work={work} />)}
+		</div>
+		<div class="empty-state" id="work-empty" hidden>
+			<p>条件に一致するプロジェクトはありません。</p>
+			<button class="button" id="work-reset" type="button">検索条件をリセット</button>
+		</div>
+	</section>
+</SiteLayout>
+
+<script>
+	const search = document.querySelector<HTMLInputElement>('#work-search');
+	const category = document.querySelector<HTMLSelectElement>('#work-category');
+	const stack = document.querySelector<HTMLSelectElement>('#work-stack');
+	const cards = [...document.querySelectorAll<HTMLElement>('[data-work-card]')];
+	const count = document.querySelector<HTMLElement>('#work-count');
+	const empty = document.querySelector<HTMLElement>('#work-empty');
+	const reset = document.querySelector<HTMLButtonElement>('#work-reset');
+
+	function filterWorks() {
+		if (!search || !category || !stack || !count || !empty) return;
+		const query = search.value.trim().toLocaleLowerCase();
+		let visible = 0;
+		for (const card of cards) {
+			const text = [
+				card.dataset.title,
+				card.dataset.description,
+				card.dataset.category,
+				card.dataset.stack,
+			].join(' ').toLocaleLowerCase();
+			const matches = (!query || text.includes(query))
+				&& (!category.value || card.dataset.category === category.value)
+				&& (!stack.value || card.dataset.stack?.split(' ').includes(stack.value));
+			card.hidden = !matches;
+			if (matches) visible++;
+		}
+		count.textContent = `${visible} 件のプロジェクト`;
+		empty.hidden = visible > 0;
+	}
+
+	search?.addEventListener('input', filterWorks);
+	category?.addEventListener('change', filterWorks);
+	stack?.addEventListener('change', filterWorks);
+	reset?.addEventListener('click', () => {
+		if (!search || !category || !stack) return;
+		search.value = '';
+		category.value = '';
+		stack.value = '';
+		filterWorks();
+		search.focus();
+	});
+</script>

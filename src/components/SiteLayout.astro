@@ -1,0 +1,42 @@
+---
+import BaseHead from './BaseHead.astro';
+import Footer from './Footer.astro';
+import Header from './Header.astro';
+
+interface Props {
+	title: string;
+	description: string;
+	image?: string;
+	type?: 'website' | 'article';
+	structuredData?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+	title,
+	description,
+	image,
+	type = 'website',
+	structuredData,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="ja">
+	<head>
+		<BaseHead title={title} description={description} image={image} type={type} />
+		{structuredData && (
+			<script
+				type="application/ld+json"
+				set:html={JSON.stringify(structuredData).replace(/</g, '\\u003c')}
+			/>
+		)}
+	</head>
+	<body>
+		<a class="skip-link" href="#main">本文へスキップ</a>
+		<Header />
+		<main id="main">
+			<slot />
+		</main>
+		<Footer />
+	</body>
+</html>
