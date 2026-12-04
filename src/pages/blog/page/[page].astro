@@ -1,0 +1,35 @@
+---
+import BlogListing from '../../../components/BlogListing.astro';
+import SiteLayout from '../../../components/SiteLayout.astro';
+import { getPublishedPosts } from '../../../lib/content';
+import { SITE_TITLE } from '../../../consts';
+
+const pageSize = 8;
+
+export async function getStaticPaths() {
+	const posts = await getPublishedPosts();
+	const pageSize = 8;
+	const totalPages = Math.ceil(posts.length / pageSize);
+	return Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => {
+		const page = index + 2;
+		return { params: { page: String(page) }, props: { page } };
+	});
+}
+
+const { page } = Astro.props;
+const allPosts = await getPublishedPosts();
+const totalPages = Math.ceil(allPosts.length / pageSize);
+const posts = allPosts.slice((page - 1) * pageSize, page * pageSize);
+---
+
+<SiteLayout title={`Journal — ${SITE_TITLE}`} description="日々の発見や、学んだことを少しずつ記録するジャーナル。">
+	<section class="page-intro shell">
+		<p class="eyebrow">Journal / {String(page).padStart(2, '0')}</p>
+		<h1>記録と思考。</h1>
+		<p>日々の発見、学んだこと、白馬での暮らし。あとから振り返るためのノートです。</p>
+	</section>
+	<section class="archive-section shell">
+		<div class="section-heading"><p class="eyebrow">Archive</p><h2>すべての記事</h2></div>
+		<BlogListing posts={posts} allPosts={allPosts} currentPage={page} totalPages={totalPages} />
+	</section>
+</SiteLayout>
