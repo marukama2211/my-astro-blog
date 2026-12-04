@@ -4,7 +4,8 @@ import PostCard from '../components/PostCard.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import SiteLayout from '../components/SiteLayout.astro';
 import WorkCard from '../components/WorkCard.astro';
-import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from '../consts';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { absoluteSiteUrl, withBase } from '../lib/urls';
 
 const works = await getWorks();
 const posts = (await getPublishedPosts()).slice(0, 3);
@@ -13,9 +14,9 @@ const structuredData = {
 	'@context': 'https://schema.org',
 	'@type': 'WebSite',
 	name: SITE_TITLE,
-	url: SITE_URL,
+	url: absoluteSiteUrl('/'),
 	description: SITE_DESCRIPTION,
-	author: { '@type': 'Person', name: SITE_TITLE, url: `${SITE_URL}/about/` },
+	author: { '@type': 'Person', name: SITE_TITLE, url: absoluteSiteUrl('/about/') },
 };
 ---
 
@@ -28,8 +29,8 @@ const structuredData = {
 				つくること、暮らすこと、考えたこと。東京と白馬を行き来しながら、日々の記録と小さなプロジェクトを綴っています。
 			</p>
 			<div class="hero-actions">
-				<a class="button button-primary" href="/works/">制作物を見る <span aria-hidden="true">↗</span></a>
-				<a class="button button-quiet" href="/blog/">Journal を読む</a>
+				<a class="button button-primary" href={withBase('/works/')}>制作物を見る <span aria-hidden="true">↗</span></a>
+				<a class="button button-quiet" href={withBase('/blog/')}>Journal を読む</a>
 			</div>
 		</div>
 	</section>
@@ -37,7 +38,7 @@ const structuredData = {
 	<section class="home-section shell" aria-labelledby="selected-work">
 		<div class="section-topline">
 			<SectionHeading id="selected-work" eyebrow="Selected work" title="つくったもの" description="学びながら形にした、個人プロジェクト。" />
-			<a class="text-link" href="/works/">すべて見る <span aria-hidden="true">↗</span></a>
+			<a class="text-link" href={withBase('/works/')}>すべて見る <span aria-hidden="true">↗</span></a>
 		</div>
 		{featuredWorks.length > 0 ? (
 			<div class="work-grid">
@@ -51,7 +52,7 @@ const structuredData = {
 	<section class="home-section shell" aria-labelledby="latest-journal">
 		<div class="section-topline">
 			<SectionHeading id="latest-journal" eyebrow="Latest notes" title="最近の記録" description="日々の発見や、学んだことを少しずつ。" />
-			<a class="text-link" href="/blog/">Journal 一覧 <span aria-hidden="true">↗</span></a>
+			<a class="text-link" href={withBase('/blog/')}>Journal 一覧 <span aria-hidden="true">↗</span></a>
 		</div>
 		{posts.length > 0 ? (
 			<div class="post-grid">
@@ -70,7 +71,7 @@ const structuredData = {
 			<p>
 				長野県白馬村出身。東京で経営を学びながら、プログラミングやウェブ制作に取り組んでいます。山や旅、ものづくりについて書いています。
 			</p>
-			<a class="text-link" href="/about/">プロフィールを読む <span aria-hidden="true">↗</span></a>
+			<a class="text-link" href={withBase('/about/')}>プロフィールを読む <span aria-hidden="true">↗</span></a>
 		</div>
 	</section>
 </SiteLayout>
