@@ -2,7 +2,7 @@
 
 ## Project
 
-This repository is the Astro static portfolio and publishing site `marukama`, published at `https://marukama2211.github.io`. The site is Japanese-first and uses Astro, strict TypeScript, Content Collections, Markdown/MDX, and GitHub Pages. Keep the existing editorial voice and verified personal facts; do not invent biography, credentials, clients, or project outcomes.
+This repository is the Astro static portfolio and publishing site `marukama`, published at `https://marukama2211.github.io/my-astro-blog/`. The site is Japanese-first and uses Astro, strict TypeScript, Content Collections, Markdown/MDX, and GitHub Pages. Keep the existing editorial voice and verified personal facts; do not invent biography, credentials, clients, or project outcomes.
 
 ## Branch and server protocol
 
@@ -18,7 +18,7 @@ This repository is the Astro static portfolio and publishing site `marukama`, pu
 - `src/content/blog/` and `src/content/works/` hold Markdown/MDX content. Use `src/lib/content.ts` for shared collection filtering and ordering.
 - `src/pages/` owns static routes and dynamic detail routes. The site is statically generated and must not require a server at runtime.
 - `src/components/` contains reusable Astro UI; `src/layouts/` may contain focused content layouts. `src/styles/global.css` owns design tokens and global primitives.
-- Site identity and public URL live in `src/consts.ts`; Astro's `site` URL is configured in `astro.config.mjs`. Do not add a path base unless deployment requirements change.
+- Site identity and public origin live in `src/consts.ts`; Astro's origin and `/my-astro-blog` project-page base are configured in `astro.config.mjs`. Use `src/lib/urls.ts` for every internal path and absolute canonical/structured-data URL; never hardcode root-relative route or asset paths in rendered HTML or browser scripts.
 - Keep client JavaScript progressive and minimal. Use semantic HTML, labels, accessible names, visible keyboard focus, and reduced-motion support.
 
 ## Content and design system

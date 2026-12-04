@@ -3,7 +3,8 @@ import BlogListing from '../../components/BlogListing.astro';
 import SiteLayout from '../../components/SiteLayout.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import { getPublishedPosts } from '../../lib/content';
-import { SITE_TITLE, SITE_URL } from '../../consts';
+import { SITE_TITLE } from '../../consts';
+import { absoluteSiteUrl } from '../../lib/urls';
 
 const allPosts = await getPublishedPosts();
 const pageSize = 8;
@@ -13,7 +14,7 @@ const structuredData = {
 	'@context': 'https://schema.org',
 	'@type': 'Blog',
 	name: `${SITE_TITLE} Journal`,
-	url: `${SITE_URL}/blog/`,
+	url: absoluteSiteUrl('/blog/'),
 };
 ---
 

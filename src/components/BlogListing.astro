@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import PostCard from './PostCard.astro';
+import { withBase } from '../lib/urls';
 
 interface Props {
 	posts: CollectionEntry<'blog'>[];
@@ -43,7 +44,7 @@ const tags = [...new Set(allPosts.flatMap(({ data }) => data.tags))].sort();
 		{Array.from({ length: totalPages }, (_, index) => index + 1).map((page) =>
 			page === currentPage
 				? <span aria-current="page">{page}</span>
-				: <a href={page === 1 ? '/blog/' : `/blog/page/${page}/`} aria-label={`${page}ページ目`}>{page}</a>,
+				: <a href={withBase(page === 1 ? '/blog/' : `/blog/page/${page}/`)} aria-label={`${page}ページ目`}>{page}</a>,
 		)}
 	</nav>
 )}
@@ -60,6 +61,7 @@ const tags = [...new Set(allPosts.flatMap(({ data }) => data.tags))].sort();
 		text: string;
 	};
 
+	const basePath = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 	let searchIndex: SearchRecord[] = [];
 	let searchIndexLoaded = false;
 	const search = document.querySelector<HTMLInputElement>('#post-search');
@@ -84,7 +86,7 @@ const tags = [...new Set(allPosts.flatMap(({ data }) => data.tags))].sort();
 		article.className = `post-card${index === 0 ? ' post-card-featured' : ''}`;
 		const link = document.createElement('a');
 		link.className = 'post-card-link';
-		link.href = `/blog/${post.slug.split('/').map(encodeURIComponent).join('/')}/`;
+		link.href = `${basePath}blog/${post.slug.split('/').map(encodeURIComponent).join('/')}/`;
 		const imageWrap = document.createElement('div');
 		imageWrap.className = 'post-card-image';
 		if (post.cover) {
@@ -165,7 +167,7 @@ const tags = [...new Set(allPosts.flatMap(({ data }) => data.tags))].sort();
 
 	async function loadSearchIndex() {
 		try {
-			const response = await fetch('/search-index.json');
+			const response = await fetch(`${basePath}search-index.json`);
 			if (!response.ok) throw new Error(`Search index request failed: ${response.status}`);
 			searchIndex = await response.json() as SearchRecord[];
 			searchIndexLoaded = true;

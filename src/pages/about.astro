@@ -1,12 +1,13 @@
 ---
 import SiteLayout from '../components/SiteLayout.astro';
-import { SITE_TITLE, SITE_URL } from '../consts';
+import { SITE_TITLE } from '../consts';
+import { absoluteSiteUrl } from '../lib/urls';
 
 const structuredData = {
 	'@context': 'https://schema.org',
 	'@type': 'Person',
 	name: SITE_TITLE,
-	url: `${SITE_URL}/about/`,
+	url: absoluteSiteUrl('/about/'),
 	sameAs: ['https://github.com/marukama2211'],
 };
 ---
