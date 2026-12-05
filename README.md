@@ -1,6 +1,6 @@
 # marukama
 
-東京と白馬を行き来しながら、つくることや考えたことを記録するポートフォリオ兼パブリッシングサイトです。
+本サイトは、東京と白馬を行き来する管理者のポートフォリオ兼記事サイトである。ウェブ制作、学習、生活に関する記録と個人制作物を公開する。
 
 **公開サイト:** [marukama2211.github.io/my-astro-blog](https://marukama2211.github.io/my-astro-blog/)
 
@@ -13,7 +13,7 @@
 
 ## 開発
 
-Node.js `22.23.4` 以上と npm を使用します。
+Node.js `22.23.4` 以上と npm を使用する。
 
 ```sh
 npm ci
@@ -22,21 +22,21 @@ npm run dev
 
 | コマンド | 内容 |
 | --- | --- |
-| `npm run dev` | 開発サーバーを起動 |
-| `npm run check` | Astro テンプレート・TypeScript を検査 |
-| `npm run build` | 本番向け静的サイトを `dist/` に生成 |
-| `npm run preview` | 本番ビルドをローカルでプレビュー |
+| `npm run dev` | 開発サーバーを起動する |
+| `npm run check` | Astro テンプレートと TypeScript を検査する |
+| `npm run build` | 本番向け静的サイトを `dist/` に生成する |
+| `npm run preview` | 本番ビルドをローカルでプレビューする |
 
 ## コンテンツの追加
 
 ### ブログ記事
 
-`src/content/blog/` に Markdown または MDX ファイルを追加します。
+`src/content/blog/` に Markdown または MDX ファイルを追加する。
 
 ```yaml
 ---
 title: "記事タイトル"
-description: "検索結果や記事一覧に表示する概要。"
+description: "検索結果と記事一覧に表示する概要。"
 publishedAt: 2026-12-04
 updatedAt: 2026-12-05 # 任意
 draft: false
@@ -48,19 +48,19 @@ heroImage: "../../assets/example.jpg" # 任意
 ---
 ```
 
-`draft: true` の記事は本番ビルドから除外されます。公開日・更新日は一覧、記事ページ、RSS、構造化データに反映されます。ビルド時に生成する軽量インデックスで本文・見出し・メタデータを検索でき、スラッシュまたは `⌘/Ctrl + K` で検索欄に移動できます。
+`draft: true` の記事は本番ビルドから除外する。公開日と更新日は記事一覧、記事ページ、RSS、構造化データに反映する。ビルド時に生成するインデックスで本文、見出し、メタデータを検索できる。スラッシュまたは `⌘/Ctrl + K` を押すと検索欄に移動する。
 
 ### 作品
 
-`src/content/works/` に Markdown または MDX ファイルを追加します。`title`、`description`、`category`、`period`、`role`、`publishedAt` を設定し、`stack`、`featured`、`cover`、`demoUrl`、`repoUrl` は必要に応じて指定します。本文は背景・課題・実装などのケーススタディとして記述します。
+`src/content/works/` に Markdown または MDX ファイルを追加する。`title`、`description`、`category`、`period`、`role`、`publishedAt` を設定する。`stack`、`featured`、`cover`、`demoUrl`、`repoUrl` は必要な場合に指定する。本文には背景、課題、実装などを記述する。
 
 ## ルートと配信
 
-- `/` ホーム
-- `/works/`、`/works/[slug]/` 作品一覧・詳細
-- `/blog/`、`/blog/[slug]/` 記事一覧・詳細
-- `/blog/page/[page]/` 記事ページネーション
-- `/about/` プロフィール、`/404.html` Not Found
-- `/rss.xml` RSS、`/sitemap-index.xml` サイトマップ
+- `/` ホームページ
+- `/works/`、`/works/[slug]/` 制作物一覧と詳細
+- `/blog/`、`/blog/[slug]/` 記事一覧と詳細
+- `/blog/page/[page]/` 記事一覧のページネーション
+- `/about/` プロフィール、`/404.html` 404ページ
+- `/rss.xml` RSSフィード、`/sitemap-index.xml` サイトマップ
 
-`main` ブランチへの push 時に GitHub Actions がビルドし、GitHub Pages へデプロイします。プロジェクトサイトの公開パス `/my-astro-blog/` は `astro.config.mjs` の `base` で設定し、内部リンクと絶対URLは共通ヘルパーでこのベースパスを反映します。サイトの origin は `astro.config.mjs` および `src/consts.ts` で管理します。運用規約と品質基準は [`AGENTS.md`](./AGENTS.md)、初期要件は [`docs/archive/PRD.md`](./docs/archive/PRD.md) を参照してください。
+`main` ブランチへの push を契機に GitHub Actions がビルドし、GitHub Pages にデプロイする。プロジェクトサイトの公開パス `/my-astro-blog/` は `astro.config.mjs` の `base` で設定する。内部リンクと絶対URLには共通ヘルパーを使い、このベースパスを反映する。サイトの origin は `astro.config.mjs` と `src/consts.ts` で管理する。運用規約と品質基準は [`AGENTS.md`](./AGENTS.md)、初期要件は [`docs/archive/PRD.md`](./docs/archive/PRD.md) を参照する。
