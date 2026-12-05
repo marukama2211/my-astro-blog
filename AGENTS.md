@@ -12,6 +12,15 @@ This repository is the Astro static portfolio and publishing site `marukama`, pu
 - Create `HANDOVER.md` only when the user requests a handover. Archive an inherited handover to `docs/archive/` after its requirements are resolved.
 - Complete code changes on a branch and open a pull request targeting `main`; never merge it unless asked.
 
+## Editorial style
+
+- Write Japanese site copy in a calm, practical, and concise style. Use natural, clearly structured sentences and keep sentence endings consistent.
+- Describe verifiable facts: technologies, requirements, implemented behavior, and relevant figures. Avoid abstract self-promotion, slogans, translated phrasing, excessive sentence fragments, inverted word order, and exclamation marks.
+- Do not use poetic or promotional phrases such as 「デジタル体験」「情熱を注ぐ」「架け橋」「境界を超える」. Do not divide short phrases with punctuation for emphasis.
+- Avoid deliberately opening Japanese words into hiragana. Use kanji when it is natural, including 「作る」「物」「事」 where appropriate; rephrase when a kanji form would sound unnatural.
+- Keep personal statements grounded in facts already present in the repository. Do not invent biography, credentials, clients, or project outcomes.
+- Write `README.md` in Japanese and use the plain style (常体) consistently. Keep this guide in English.
+
 ## Architecture
 
 - `src/content.config.ts` defines the validated `blog` and `works` collections. Keep their schemas aligned with frontmatter and update the Japanese README when the writing workflow changes.
