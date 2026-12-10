@@ -23,6 +23,23 @@ const socialImage = getSocialImageUrl(image);
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="generator" content={Astro.generator} />
 <meta name="theme-color" content="#101113" />
+<script is:inline>
+	(() => {
+		const themes = { dark: '#101113', light: '#f8f7f4', reading: '#f3ecde' };
+		let theme = 'dark';
+		try {
+			const saved = localStorage.getItem('marukama-theme');
+			if (saved && saved in themes) {
+				theme = saved;
+			}
+		} catch {}
+		document.documentElement.dataset.theme = theme;
+		const meta = document.querySelector('meta[name="theme-color"]');
+		if (meta) {
+			meta.setAttribute('content', themes[theme]);
+		}
+	})();
+</script>
 <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
 <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
 <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
