@@ -1,40 +1,55 @@
+# GitHub Pages へ静的サイトをビルド＆デプロイするワークフロー
 name: Deploy to GitHub Pages
 
+# 実行トリガーの定義
 on:
+  # main ブランチへ push されたときに自動実行
   push:
     branches: [main]
+  # GitHub の Actions 画面から手動で実行できるようにする設定
   workflow_dispatch:
 
+# このワークフローに付与する最小限の権限
 permissions:
+  # リポジトリのコードを読み取る権限
   contents: read
+  # GitHub Pages へデプロイする権限
   pages: write
+  # OIDC トークンを発行して Pages 認証を行う権限
   id-token: write
 
+# 同時実行の制御（同じ pages グループは順番待ちにして途中キャンセルしない）
 concurrency:
   group: pages
   cancel-in-progress: false
 
 jobs:
+  # 1つ目のジョブ：Astro サイトの依存関係インストール・ビルド・成果物アップロード
   build:
     runs-on: ubuntu-latest
     steps:
+      # リポジトリのソースコードをチェックアウト
       - name: Checkout
         uses: actions/checkout@v7
 
-
+      # npm で依存関係を入れ、Astro をビルドして Pages 用アーティファクトをアップロード
       - name: Install, build, and upload
         uses: withastro/action@v6
         with:
           package-manager: npm
 
+  # 2つ目のジョブ：build ジョブ完了後に GitHub Pages へ公開
   deploy:
+    # build ジョブが成功してから実行する
     needs: build
     runs-on: ubuntu-latest
+    # デプロイ先環境として github-pages を指定し、公開 URL を記録
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
+      # アップロードされたビルド成果物を GitHub Pages にデプロイ
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
