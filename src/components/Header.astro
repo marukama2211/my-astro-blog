@@ -11,6 +11,11 @@ const links = [
 	{ href: '/blog/', label: 'Journal' },
 	{ href: '/about/', label: 'About' },
 ];
+const themes = [
+	{ value: 'light', label: 'ライト' },
+	{ value: 'reading', label: '読書' },
+	{ value: 'dark', label: 'ダーク' },
+];
 const isActive = (href: string) =>
 	href === '/' ? routePath === '/' : routePath === href.replace(/\/$/, '') || routePath.startsWith(href);
 ---
@@ -31,8 +36,55 @@ const isActive = (href: string) =>
 				</a>
 			))}
 		</div>
-		<a class="nav-search" href={`${withBase('/blog/')}#search`} aria-label="記事を検索">
-			<span>Search</span><span aria-hidden="true">↗</span>
-		</a>
+		<div class="nav-actions">
+			<div class="theme-switcher" role="group" aria-label="表示テーマ切り替え">
+				{themes.map(({ value, label }) => (
+					<button
+						type="button"
+						class="theme-option"
+						data-theme-value={value}
+						aria-pressed={value === 'dark' ? 'true' : 'false'}
+					>
+						{label}
+					</button>
+				))}
+			</div>
+			<a class="nav-search" href={`${withBase('/blog/')}#search`} aria-label="記事を検索">
+				<span>Search</span><span aria-hidden="true">↗</span>
+			</a>
+		</div>
 	</nav>
 </header>
+
+<script is:inline>
+	(() => {
+		const themeColors = { dark: '#101113', light: '#f8f7f4', reading: '#f3ecde' };
+		const buttons = document.querySelectorAll('[data-theme-value]');
+		const applyTheme = (nextTheme) => {
+			const theme = nextTheme in themeColors ? nextTheme : 'dark';
+			document.documentElement.dataset.theme = theme;
+			const meta = document.querySelector('meta[name="theme-color"]');
+			if (meta) {
+				meta.setAttribute('content', themeColors[theme]);
+			}
+			buttons.forEach((button) => {
+				const isSelected = button.getAttribute('data-theme-value') === theme;
+				button.setAttribute('aria-pressed', String(isSelected));
+			});
+			try {
+				localStorage.setItem('marukama-theme', theme);
+			} catch {}
+		};
+
+		const current = document.documentElement.dataset.theme || 'dark';
+		buttons.forEach((button) => {
+			const value = button.getAttribute('data-theme-value');
+			button.setAttribute('aria-pressed', String(value === current));
+			button.addEventListener('click', () => {
+				if (value) {
+					applyTheme(value);
+				}
+			});
+		});
+	})();
+</script>
