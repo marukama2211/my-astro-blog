@@ -1,0 +1,146 @@
+name: Codex Article Draft
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "記事のテーマ・題材"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  draft:
+    name: Draft with Codex
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Draft one Markdown article
+        uses: openai/codex-action@v1
+        with:
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          sandbox: workspace-write
+          safety-strategy: drop-sudo
+          codex-args: '["--ephemeral"]'
+          output-file: /tmp/codex-final-message.txt
+          prompt: |
+            あなたはこのリポジトリのブログ記事編集者です。記事のドラフトを1本だけ作成してください。
+
+            最初に読む資料は AGENTS.md と docs/archive/PRD.md の2ファイルだけです。
+            既存記事の本文、README、ソースコード、その他のアーカイブは読まないでください。
+            記事の重複を避けるため、src/content/blog/ にある既存ファイルのファイル名一覧だけは確認して構いません。
+
+            今回のテーマ:
+            <topic>
+            ${{ inputs.topic }}
+            </topic>
+
+            作成ルール:
+            - 出力先は src/content/blog/ 配下の新規 Markdown ファイル1つだけ。
+            - ファイル名は内容を表す英小文字の kebab-case とし、既存ファイル名と重複させない。
+            - Frontmatter は src/content.config.ts の blog スキーマに適合させる。必須項目は title、description、publishedAt。
+            - publishedAt は実行日（UTC）の日付とする。draft は必ず true にする。
+            - category と tags は記事内容に合う値を設定する。heroImage は指定しない。
+            - 日本語で、AGENTS.md の編集方針に従った自然で具体的な記事を書く。
+            - 事実、統計、引用、出典URL、個人の経歴や経験を捏造しない。最新情報が必要な題材では、確認できない最新情報を断定しない。
+            - 誇張した宣伝文、根拠のない断定、冗長な前置きを避ける。
+            - 既存ファイルの変更・削除、Astroのコードや設定の変更、依存関係の追加は禁止。
+            - 変更後、作成したファイルのパスと記事の要旨を最終報告する。
+
+            記事を1本作成したら終了してください。追加調査や別ファイルの作成は不要です。
+
+      - name: Validate generated changes and create patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -N src/content/blog
+          mapfile -t changes < <(git diff --name-status --no-renames)
+          if [[ ${#changes[@]} -ne 1 || ! "${changes[0]}" =~ ^A[[:space:]]src/content/blog/[a-z0-9]+([a-z0-9-]*[a-z0-9])?\.md$ ]]; then
+            echo "Expected exactly one newly added Markdown file under src/content/blog/."
+            printf '%s\n' "${changes[@]}"
+            exit 1
+          fi
+          git diff --binary HEAD -- src/content/blog > article.patch
+          test -s article.patch
+
+      - name: Upload article patch
+        uses: actions/upload-artifact@v4
+        with:
+          name: codex-article-patch
+          path: article.patch
+          if-no-files-found: error
+          retention-days: 1
+
+  pull-request:
+    name: Validate and open draft PR
+    needs: draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - name: Download article patch
+        uses: actions/download-artifact@v4
+        with:
+          name: codex-article-patch
+
+      - name: Apply and validate patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git apply --index article.patch
+          mapfile -t changes < <(git diff --cached --name-status --no-renames)
+          if [[ ${#changes[@]} -ne 1 || ! "${changes[0]}" =~ ^A[[:space:]]src/content/blog/[a-z0-9]+([a-z0-9-]*[a-z0-9])?\.md$ ]]; then
+            echo "Patch contains changes outside the permitted article file."
+            printf '%s\n' "${changes[@]}"
+            exit 1
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check Astro and build
+        run: |
+          npm run check
+          npm run build
+
+      - name: Create draft pull request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ github.token }}
+          commit-message: "content: add AI-generated article draft"
+          branch: codex/article-${{ github.run_id }}
+          delete-branch: true
+          title: "記事ドラフト: ${{ inputs.topic }}"
+          body: |
+            Codex CLI が作成した記事ドラフトです。
+
+            - 記事テーマ: ${{ inputs.topic }}
+            - `draft: true` で作成
+            - 変更対象は `src/content/blog/` の Markdown 1ファイルのみ
+            - `npm run check` と `npm run build` を実行済み
+
+            内容・事実関係・出典を確認してからマージしてください。
+          draft: true
