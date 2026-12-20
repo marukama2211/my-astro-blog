@@ -1,7 +1,7 @@
 ---
 title: "GitHub MCP からの自動投稿テスト"
 description: "Gemini Web と GitHub MCP Server を使ってブログ記事の Markdown を追加し、GitHub Actions による自動デプロイを確認するテスト記事です。"
-pubDate: 2026-12-06
+publishedAt: 2026-12-06
 tags: ["Astro", "GitHub Actions", "MCP"]
 ---
 
