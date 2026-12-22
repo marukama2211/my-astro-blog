@@ -22,3 +22,9 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# legacy images directory (removed from repo, kept out of history)
+images/
+
+# jupyter checkpoints
+.ipynb_checkpoints/
